@@ -60,14 +60,23 @@ Tabel beda resep (yang diminta Yuko 6092 §3):
 | Hawkes recon (52) | 21 (FEAT2) | 6000 | 1,0/5 | pct_rank (rata-rata ties) | −1,0 → clip 0 | exclusion | 6/9/10 | 52, mean 0,5278, tanpa regresi |
 | Lab-85 "H50-alone" (58) | **43 (FEAT85)** | 6000 | 1,0/5 | arange/(n−1), stable | −1,0 | **tidak ada drop** | 6/9/10 | 58, mean 0,5636, tanpa regresi |
 
-Penyebab selisih yang teridentifikasi: (i) 58-vs-54 = set fitur (43 vs
-21) — logistik 43 fitur memperbaiki p03/p06/p09; label "H50-alone"
-untuk 58 menyesatkan, itu varian logistik lain. (ii) 52-vs-54 =
-konvergensi + ties: proposal memakai 1500 iterasi (terbukti
-under-converged — lab-85: angka longgar 98→90 setelah 6000 iterasi)
-sementara recon memakai 6000; bobot yang lebih konvergen merangking
-sedikit berbeda dan menggeser satu-dua sel bar. Ablasi hawkes.py
-membuktikan drop-mode tidak berpengaruh, jadi bukan itu penyebabnya.
+Penyebab selisih yang teridentifikasi (dikoreksi dengan temuan sesi
+paralel, RECONCILIATION-6083.md — re-run independen H50-TRUE):
+(i) 58-vs-54 = set fitur (43 vs 21) — logistik 43 fitur memperbaiki
+p03/p06/p09; label "H50-alone" untuk 58 menyesatkan, itu varian
+logistik lain. (ii) 52-vs-54 (recon saya): selisih MEAN 0,5278 vs
+0,5390 dijelaskan oleh aturan drop v23 — recon hawkes.py memakai
+`v23_true_scores` (drop spike `last3 < 0,5·peak` atas JUMLAH 3 hari),
+sementara `main.py` H50 publikasi memakai `v23_scores` lab (drop
+`l3 < 1,5·peak`, yaitu RATA-RATA 3 hari < 0,5·peak — 3× lebih agresif:
+196 vs 219 game kept di p01). Re-run H50-TRUE sesi paralel dengan
+aturan drop publikasi memberi mean 0,5391 — mereproduksi mean gerbang
+0,5390 sampai 4 desimal. Hipotesis saya sebelumnya (iterasi 1500 vs
+6000 sebagai penyebab selisih mean) DICABUT: H50-TRUE memakai 6000
+iterasi dan mean-nya tetap 0,5391. Yang tersisa dari 54-vs-52 hanyalah
+SATU sel bar yang rapuh: p04 0,4070 (terkunci) vs 0,3526 (re-run) —
+p04 duduk di ambang 0,4. Angka gerbang tetap 54; 52 adalah varian
+re-run pada mean yang sama, bukan angka pengganti.
 Satu sel yang belum saya tutup: p02 recon 0,0000 vs audit 0,1303 —
 kemungkinan efek ties/percentile pada kasus quiet; tidak mengubah
 verdict Hawkes (komponen Hawkes p02 juga 0,0 di (a), 0,1303 di (b)).
